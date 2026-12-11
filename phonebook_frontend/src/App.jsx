@@ -58,13 +58,17 @@ const App = () => {
             );
           })
           .catch((error) => {
-            showNotification(
-              `Information of ${newName} has already been removed from server`,
-              true
-            );
-            setPersons(
-              persons.filter((person) => person.id !== alreadyExists.id)
-            );
+            if (error.response && error.response.status === 400) {
+              showNotification(error.response.data.error, true);
+            } else {
+              showNotification(
+                `Information of ${newName} has already been removed from server`,
+                true
+              );
+              setPersons(
+                persons.filter((person) => person.id !== alreadyExists.id)
+              );
+            }
           });
       }
       return;
@@ -75,12 +79,17 @@ const App = () => {
       number: newNumber,
     };
 
-    personService.create(personObject).then((returnedPerson) => {
-      setPersons(persons.concat(returnedPerson));
-      setNewName("");
-      setNewNumber("");
-      showNotification(`Added ${returnedPerson.name}`, false);
-    });
+    personService
+      .create(personObject)
+      .then((returnedPerson) => {
+        setPersons(persons.concat(returnedPerson));
+        setNewName("");
+        setNewNumber("");
+        showNotification(`Added ${returnedPerson.name}`, false);
+      })
+      .catch((error) => {
+        showNotification(error.response.data.error, true);
+      });
   };
 
   const removePerson = (id, name) => {
